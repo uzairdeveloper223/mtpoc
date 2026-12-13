@@ -554,9 +554,9 @@ class App:
 
     def key_iface(self, ch):
         if self.iflist:
-            if ch in ('\u2191', 'k'):
+            if ch in (curses.KEY_UP, 'k'):
                 self.ipos = (self.ipos - 1) % len(self.iflist)
-            elif ch in ('\u2193', 'j'):
+            elif ch in (curses.KEY_DOWN, 'j'):
                 self.ipos = (self.ipos + 1) % len(self.iflist)
             elif ch in ('\n', '\r'):
                 self.configure_iface(self.iflist[self.ipos])
@@ -576,9 +576,9 @@ class App:
             self.start_scan()
             return
         if self.nets:
-            if ch in ('\u2191', 'k'):
+            if ch in (curses.KEY_UP, 'k'):
                 self.npos = (self.npos - 1) % len(self.nets)
-            elif ch in ('\u2193', 'j'):
+            elif ch in (curses.KEY_DOWN, 'j'):
                 self.npos = (self.npos + 1) % len(self.nets)
             elif ch in ('\n', '\r'):
                 self.bssid, self.net = self.nets[self.npos]
@@ -594,9 +594,9 @@ class App:
             self.state = 'SCAN'
             self.start_scan()
             return
-        if ch in ('\u2191', 'k'):
+        if ch in (curses.KEY_UP, 'k'):
             self.ppos = (self.ppos - 1) % (len(PROOFS) + 1)
-        elif ch in ('\u2193', 'j'):
+        elif ch in (curses.KEY_DOWN, 'j'):
             self.ppos = (self.ppos + 1) % (len(PROOFS) + 1)
         elif ch in ('\n', '\r'):
             if self.ppos == len(PROOFS):
