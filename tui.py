@@ -531,7 +531,8 @@ class App:
             self.iflist = interfaces()
         if self.state == 'SCAN' and self.sniffer and not self.scan_done and time.time() >= self.scan_until:
             self.collect_nets()
-        if isinstance(ch, str) and ch in ('d', 'D') and self.state != 'RUN' and not self.dry_fixed:
+        if (isinstance(ch, str) and ch in ('d', 'D') and self.state in ('IFACE', 'SCAN', 'MENU')
+                and not self.dry_fixed):
             self.dry = not self.dry
             self.message = 'DRY RUN on: frames are printed, not sent' if self.dry else 'DRY RUN off: frames are sent'
             return
