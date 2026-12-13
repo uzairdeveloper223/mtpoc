@@ -23,6 +23,21 @@ sudo python3 run.py
 it. Where a script needs a real client it prompts ("connect a device now", "disconnect it") and detects the client
 from the air. The two crash scripts ask for a typed confirmation. `--scan-only` lists networks and transmits nothing.
 
+## Text UI
+
+`tui.py` is a full-screen terminal interface for the same scripts:
+
+```bash
+make
+sudo python3 tui.py            # or: python3 tui.py --dry-run
+python3 tui.py --selfcheck     # print the setup and the command lines, send nothing
+```
+
+It shows a check of the interfaces, a live beacon scan, the network list, and only the proofs that apply to
+the selected network. Each proof runs as a child process in its own session, its output is shown while it
+runs, and `c` stops it (and anything it started). If the chosen interface is not in monitor mode, DRY RUN
+turns itself on. `python3 tui.py --help` lists the options.
+
 Every script can also be run directly. Each has `--help` with the frame sequence and the expected result, and
 `--dry-run`, which prints the frames and transmits nothing. All frames are addressed to the BSSID given on the
 command line (in 02 also to the `--clock-bssid` network, if one is given); the injector refuses anything else and refuses broadcast destinations.
@@ -69,3 +84,10 @@ and the state-search entry, then connect a device when prompted; `python3 run.py
 existing capture.
 
 `sae_pmk_from_capture.py` is the second half of that: it derives the PMK from a known register value and the capture.
+
+## Credits
+
+The proofs, the research and every original file are by **Mohammed al-Ramadany**
+(`me@subjective.work`), published on 2026-12-12 (see [CREDITS.md](CREDITS.md)). `tui.py` and the text-UI
+section above are additions by **Uzair Mughal** ([@uzairdeveloper223](https://github.com/uzairdeveloper223)).
+The original repository has no license, so the original code stays under its author's copyright.
