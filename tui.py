@@ -402,7 +402,10 @@ class App:
         r = self.run_state
         self.top('step 4 of 4 \u2014 running %s' % r['proof']['n'])
         h, w = self.scr.getmaxyx()
-        state = 'finished, exit status %s' % r['rc'] if r['rc'] is not None else 'running'
+        if r['rc'] is not None:
+            state = 'finished, exit status %s' % r['rc']
+        else:
+            state = 'stopping ...' if r.get('cancelling') else 'running'
         self.put(2, 0, '%s   %d s   %d line(s)' % (state, int(time.time() - r['t0']), len(r['log'])),
                 curses.A_BOLD)
         cmd = ' '.join(r['cmd'])
@@ -480,7 +483,7 @@ class App:
 
     def start_run(self, cmd, proof):
         self.run_state = dict(cmd=cmd, proof=proof, log=collections.deque(maxlen=4000),
-                              rc=None, t0=time.time(), scroll=None, proc=None)
+                              rc=None, t0=time.time(), scroll=None, proc=None, cancelling=False)
         try:
             self.run_state['proc'] = subprocess.Popen(
                 cmd, cwd=HERE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -500,20 +503,35 @@ class App:
             pass
         r['rc'] = proc.wait()
 
-    def cancel_run(self):
+    def cancel_run(self, wait=False):
+        """Ask the script to stop. The screen stays live: SIGKILL follows in the background."""
         r = self.run_state
         if not r or r['rc'] is not None or not r['proc']:
             return
-        self.message = 'stopping the script ...'
-        for sig in (signal.SIGTERM, signal.SIGKILL):
+        if not r.get('cancelling'):
+            r['cancelling'] = True
+            self.message = 'stopping the script ...'
             try:
-                os.killpg(os.getpgid(r['proc'].pid), sig)
+                os.killpg(os.getpgid(r['proc'].pid), signal.SIGTERM)
             except OSError:
                 return
-            for _ in range(30):
-                if r['rc'] is not None:
-                    return
-                time.sleep(0.1)
+
+            def escalate():
+                for _ in range(30):
+                    if r['rc'] is not None:
+                        return
+                    time.sleep(0.1)
+                try:
+                    os.killpg(os.getpgid(r['proc'].pid), signal.SIGKILL)
+                except OSError:
+                    pass
+            threading.Thread(target=escalate, daemon=True).start()
+        if not wait:
+            return
+        for _ in range(60):
+            if r['rc'] is not None:
+                return
+            time.sleep(0.05)
 
     def finish(self):
         self.close_sniffer()
